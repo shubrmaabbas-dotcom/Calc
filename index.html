@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Calculator</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+
+<style>
+body {
+    margin: 0;
+    background: #000;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.app {
+    max-width: 360px;
+    margin: auto;
+    padding: 15px;
+}
+
+.display {
+    background: black;
+    padding: 15px;
+    font-size: 22px;
+    border-radius: 10px;
+    text-align: right;
+    margin-bottom: 10px;
+    min-height: 32px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 10px;
+}
+
+.currency {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.currency button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: #444;
+    color: white;
+    font-size: 16px;
+}
+
+.currency .active {
+    background: #2196f3;
+}
+
+.calc-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 10px;
+    border: none;
+    background: #4caf50;
+    color: white;
+}
+
+.results {
+    margin-top: 15px;
+    font-size: 16px;
+    line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <div class="display" id="currencyLabel">USD</div>
+
+    <div class="currency">
+        <button id="usd" class="active" onclick="setCurrency('USD')">USD</button>
+        <button id="pkr" onclick="setCurrency('PKR')">PKR</button>
+    </div>
+
+    <input id="expression" placeholder="100+50+40">
+
+    <button class="calc-btn" onclick="calculate()">Calculate</button>
+
+    <div class="results" id="output"></div>
+
+</div>
+
+<script>
+let symbol = "$";
+
+function setCurrency(c) {
+    symbol = c === "USD" ? "$" : "₨";
+    document.getElementById("currencyLabel").innerText = c;
+
+    document.getElementById("usd").classList.remove("active");
+    document.getElementById("pkr").classList.remove("active");
+    document.getElementById(c.toLowerCase()).classList.add("active");
+}
+
+function safeCalculate(expr) {
+    if (!/^[0-9+\-*/. ]+$/.test(expr)) throw "Invalid";
+    return Function('"use strict";return (' + expr + ')')();
+}
+
+function calculate() {
+    try {
+        let total = safeCalculate(document.getElementById("expression").value);
+
+        let customer = total * 0.75;
+        let card = total * 0.66;
+        let mine = customer - card;
+
+        document.getElementById("output").innerHTML = `
+            <b>Total:</b> ${symbol}${total.toFixed(2)}<br>
+            <b>Customer (75%):</b> ${symbol}${customer.toFixed(2)}<br>
+            <b>Card Person (66%):</b> ${symbol}${card.toFixed(2)}<br>
+            <b>My Share:</b> ${symbol}${mine.toFixed(2)}
+        `;
+    } catch {
+        document.getElementById("output").innerText = "Invalid input";
+    }
+}
+
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
